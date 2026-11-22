@@ -1,10 +1,11 @@
 const requiredEnvVariables = [
-  "PORT",
   "MONGO_URI",
   "JWT_SECRET",
   "CLIENT_URL",
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET",
 ];
-
 requiredEnvVariables.forEach((variable) => {
   if (!process.env[variable]) {
     console.error(`Missing required environment variable: ${variable}`);
