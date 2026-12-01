@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import {
@@ -11,7 +12,7 @@ import { setCredentials } from "../redux/authSlice";
 
 import "../styles/login.css";
 
-function Login() {
+export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -24,6 +25,8 @@ function Login() {
 
   const from =
     location.state?.from?.pathname || "/";
+
+  const successMessage = location.state?.message;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -43,7 +46,9 @@ function Login() {
           user: response.data.user,
         })
       );
+
       navigate(from, { replace: true });
+
     } catch (error) {
       setError(
         error.response?.data?.message ||
@@ -57,6 +62,7 @@ function Login() {
   return (
     <main className="login-page">
       <section className="login-card">
+
         {/* Header */}
         <header className="login-header">
           <p className="login-label">
@@ -72,11 +78,31 @@ function Login() {
           </p>
         </header>
 
+        {/* Success Message */}
+        {successMessage && (
+          <p
+            style={{
+              marginBottom: "20px",
+              padding: "12px 14px",
+              border: "1px solid #bbf7d0",
+              borderRadius: "9px",
+              background: "#f0fdf4",
+              color: "#15803d",
+              fontSize: "0.88rem",
+              fontWeight: 600,
+              lineHeight: 1.5,
+            }}
+          >
+            {successMessage}
+          </p>
+        )}
+
         {/* Form */}
         <form
           className="login-form"
           onSubmit={handleSubmit}
         >
+
           {/* Email */}
           <div className="login-group">
             <label htmlFor="email">
@@ -115,10 +141,25 @@ function Login() {
             />
           </div>
 
+          {/* Forgot Password */}
+          <div style={{ textAlign: "right", marginTop: "-10px" }}>
+            <Link
+              to="/forgot-password"
+              style={{
+                color: "#2563eb",
+                fontSize: "0.88rem",
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              Forgot Password?
+            </Link>
+          </div>
+
           {/* Error */}
           {error && (
             <p className="login-error">
-              ⚠️ {error}
+              {error}
             </p>
           )}
 
@@ -128,10 +169,9 @@ function Login() {
             className="login-submit"
             disabled={loading}
           >
-            {loading
-              ? "Logging in..."
-              : "Login"}
+            {loading ? "Logging in..." : "Login"}
           </button>
+
         </form>
 
         {/* Register Link */}
@@ -141,9 +181,8 @@ function Login() {
             Create an account
           </Link>
         </div>
+
       </section>
     </main>
   );
 }
-
-export default Login;

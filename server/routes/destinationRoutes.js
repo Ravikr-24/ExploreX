@@ -9,6 +9,8 @@ const {
   addAttractionImages,
 } = require("../controllers/destinationController");
 
+const imageValidationMiddleware = require("../middleware/imageValidationMiddleware");
+
 const protect = require("../middleware/authMiddleware");
 const admin = require("../middleware/adminMiddleware");
 const upload = require("../middleware/uploadMiddleware");
@@ -20,11 +22,14 @@ const router = express.Router();
 
 // Get all destinations
 router.get("/", getDestinations);
+
+
 router.post(
   "/:id/attractions/:attractionId/images",
   protect,
   admin,
   upload.array("images", 5),
+  imageValidationMiddleware,
   addAttractionImages
 );
 

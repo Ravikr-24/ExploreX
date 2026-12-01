@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -16,10 +17,24 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // Registered mobile number in international format
+    mobile: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+      match: /^\+[1-9]\d{7,14}$/,
+    },
+
+    mobileVerified: {
+      type: Boolean,
+      default: false,
+    },
+
     password: {
       type: String,
       required: true,
-      minlength: 6,
+      minlength: 8,
     },
 
     role: {
@@ -27,10 +42,44 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user",
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
 
     profileImage: {
       type: String,
       default: "",
+    },
+
+    // Password reset OTP information
+    passwordResetOtpHash: {
+      type: String,
+      select: false,
+    },
+
+    passwordResetOtpExpires: {
+      type: Date,
+    },
+
+    passwordResetOtpAttempts: {
+      type: Number,
+      default: 0,
+    },
+
+    passwordResetOtpLastSentAt: {
+      type: Date,
+    },
+
+    // One-time password reset token
+    passwordResetTokenHash: {
+      type: String,
+      select: false,
+    },
+
+    passwordResetTokenExpires: {
+      type: Date,
     },
   },
   {

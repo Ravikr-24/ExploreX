@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 
 import { useEffect } from "react";
@@ -5,9 +6,7 @@ import { useDispatch } from "react-redux";
 
 import "./App.css";
 
-
-
- /* Components */
+/* Components */
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -27,6 +26,11 @@ import Favorites from "./pages/Favorites";
 import TravelPlans from "./pages/TravelPlans";
 import NotFound from "./pages/NotFound";
 
+/* Password Reset Pages */
+import ForgotPassword from "./pages/ForgotPassword";
+import VerifyOtp from "./pages/VerifyOtp";
+import ResetPassword from "./pages/ResetPassword";
+
 /* Admin Pages */
 import AdminDashboard from "./admin/AdminDashboard";
 import AdminDestinations from "./admin/AdminDestinations";
@@ -37,17 +41,15 @@ import AdminReviews from "./admin/AdminReviews";
 import ImageManagement from "./admin/ImageManagement";
 
 
-/*  Handles automatic logout when the JWT becomes invalid */
+/* Handles automatic logout when the JWT becomes invalid */
 function AuthHandler() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
     const handleAuthLogout = () => {
-   /* Clear authentication state from Redux */
       dispatch(logout());
 
-       /* Redirect user to login page */
       navigate("/login", {
         replace: true,
       });
@@ -73,39 +75,41 @@ function AuthHandler() {
 function App() {
   return (
     <BrowserRouter>
-      {/* Handles expired/invalid JWT sessions */}
+
       <AuthHandler />
 
-      {/* Navigation */}
       <Navbar />
 
-      {/* Application Routes */}
       <Routes>
 
         {/* Public Routes */}
-        <Route
-          path="/"
-          element={<Home />}
-        />
+        <Route path="/" element={<Home />} />
 
-        <Route
-          path="/explore"
-          element={<Explore />}
-        />
+        <Route path="/explore" element={<Explore />} />
 
         <Route
           path="/destination/:id"
           element={<DestinationDetails />}
         />
 
+        <Route path="/login" element={<Login />} />
+
+        <Route path="/register" element={<Register />} />
+
+        {/* Password Reset Routes */}
         <Route
-          path="/login"
-          element={<Login />}
+          path="/forgot-password"
+          element={<ForgotPassword />}
         />
 
         <Route
-          path="/register"
-          element={<Register />}
+          path="/verify-otp"
+          element={<VerifyOtp />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
         />
 
 
@@ -175,7 +179,7 @@ function App() {
           }
         />
 
-         <Route
+        <Route
           path="/admin/images"
           element={
             <AdminRoute>
@@ -211,8 +215,8 @@ function App() {
 
       </Routes>
 
-      {/* Footer */}
       <Footer />
+
     </BrowserRouter>
   );
 }

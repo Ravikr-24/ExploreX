@@ -265,7 +265,30 @@ const deleteDestination = async (req, res, next) => {
     next(error);
   }
 };
+
 const addAttractionImages = async (req, res, next) => {
+  let uploadedAssets = [];
+
+  // Cleanup helper
+  const cleanupCloudinaryImages = async (assets) => {
+    const cleanupResults = await Promise.allSettled(
+      assets.map((asset) =>
+        cloudinary.uploader.destroy(asset.public_id, {
+          resource_type: "image",
+        })
+      )
+    );
+
+    cleanupResults.forEach((result, index) => {
+      if (result.status === "rejected") {
+        console.error("Cloudinary cleanup failed:", {
+          public_id: assets[index].public_id,
+          error: result.reason.message,
+        });
+      }
+    });
+  };
+
   try {
     const { id, attractionId } = req.params;
 
@@ -293,6 +316,7 @@ const addAttractionImages = async (req, res, next) => {
       });
     }
 
+    // Upload all images to Cloudinary
     const uploadPromises = req.files.map((file) => {
       return new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
@@ -303,8 +327,13 @@ const addAttractionImages = async (req, res, next) => {
           (error, result) => {
             if (error) {
               reject(error);
+            } else if (!result || !result.public_id || !result.secure_url) {
+              reject(new Error("Cloudinary returned an invalid upload result"));
             } else {
-              resolve(result.secure_url);
+              resolve({
+                secure_url: result.secure_url,
+                public_id: result.public_id,
+              });
             }
           }
         );
@@ -313,11 +342,39 @@ const addAttractionImages = async (req, res, next) => {
       });
     });
 
-    const uploadedImages = await Promise.all(uploadPromises);
+    // Wait for every upload to finish
+    const results = await Promise.allSettled(uploadPromises);
 
-    attraction.images.push(...uploadedImages);
+    uploadedAssets = results
+      .filter((result) => result.status === "fulfilled")
+      .map((result) => result.value);
 
-    await destination.save();
+    const failedUpload = results.find(
+      (result) => result.status === "rejected"
+    );
+
+    // If any upload fails, delete successful uploads
+    if (failedUpload) {
+      await cleanupCloudinaryImages(uploadedAssets);
+      uploadedAssets = [];
+
+      throw failedUpload.reason;
+    }
+
+    // Save only image URLs in MongoDB
+    attraction.images.push(
+      ...uploadedAssets.map((asset) => asset.secure_url)
+    );
+
+    try {
+      await destination.save();
+    } catch (saveError) {
+      // Database save failed, clean up Cloudinary images
+      await cleanupCloudinaryImages(uploadedAssets);
+      uploadedAssets = [];
+
+      throw saveError;
+    }
 
     res.status(200).json({
       message: "Attraction images uploaded successfully",
@@ -331,6 +388,7 @@ const addAttractionImages = async (req, res, next) => {
     next(error);
   }
 };
+
 module.exports = {
   createDestination,
   getDestinations,

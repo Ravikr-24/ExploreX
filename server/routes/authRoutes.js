@@ -1,22 +1,33 @@
+
 const express = require("express");
+
 const {
-     registerUser,
-     loginUser,  
-}= require("../controllers/authController");
+  registerUser,
+  loginUser,
+  forgotPassword,
+  verifyResetOtp,
+  resetPassword,
+} = require("../controllers/authController");
 
-const { authLimiter } = require("../middleware/rateLimitMiddleware");
-
-
+const {
+  authLimiter,
+  forgotPasswordLimiter,
+  verifyOtpLimiter,
+  resetPasswordLimiter,
+} = require("../middleware/rateLimitMiddleware");
 
 const {
   registerValidation,
-  loginValidation
+  loginValidation,
+  forgotPasswordValidation,
+  verifyResetOtpValidation,
+  resetPasswordValidation,
 } = require("../validators/authValidator");
+
+
 
 const validateRequest = require("../middleware/validationMiddleware");
 
-
-     
 const router = express.Router();
 
 // Register new user
@@ -37,4 +48,30 @@ router.post(
   loginUser
 );
 
+// Request password reset OTP
+router.post(
+  "/forgot-password",
+  forgotPasswordLimiter,
+  forgotPasswordValidation,
+  validateRequest,
+  forgotPassword
+);
+
+// Verify password reset OTP
+router.post(
+  "/verify-reset-otp",
+  verifyOtpLimiter,
+  verifyResetOtpValidation,
+  validateRequest,
+  verifyResetOtp
+);
+
+// Reset password
+router.post(
+  "/reset-password",
+  resetPasswordLimiter,
+  resetPasswordValidation,
+  validateRequest,
+  resetPassword
+);
 module.exports = router;

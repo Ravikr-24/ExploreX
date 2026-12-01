@@ -13,33 +13,37 @@ const {
 const protect = require("../middleware/authMiddleware");
 const admin = require("../middleware/adminMiddleware");
 const upload = require("../middleware/uploadMiddleware");
+const validateImageContent = require("../middleware/imageContentValidation");
 
 const router = express.Router();
 
-// Existing single image upload
+// Single image upload
 router.post(
   "/upload",
   protect,
   admin,
   upload.single("image"),
+  validateImageContent,
   uploadImage
 );
 
-// Existing multiple image upload
+// Multiple image upload
 router.post(
   "/upload-multiple",
   protect,
   admin,
   upload.array("images", 5),
+  validateImageContent,
   uploadMultipleImages
 );
 
-// Upload images
+// Upload destination images
 router.post(
   "/:destinationId/:target",
   protect,
   admin,
   upload.array("images", 5),
+  validateImageContent,
   uploadManagedImages
 );
 
@@ -49,15 +53,17 @@ router.post(
   protect,
   admin,
   upload.array("images", 5),
+  validateImageContent,
   uploadManagedImages
 );
 
-// Replace image
+// Replace destination image
 router.put(
   "/:destinationId/:target",
   protect,
   admin,
   upload.single("image"),
+  validateImageContent,
   replaceManagedImage
 );
 
@@ -67,6 +73,7 @@ router.put(
   protect,
   admin,
   upload.single("image"),
+  validateImageContent,
   replaceManagedImage
 );
 
