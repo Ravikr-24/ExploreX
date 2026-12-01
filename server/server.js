@@ -29,6 +29,7 @@ const protect = require("./middleware/authMiddleware");
 const admin = require("./middleware/adminMiddleware");
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Security middleware
 app.use(helmet());
