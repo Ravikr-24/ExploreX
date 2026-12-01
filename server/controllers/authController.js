@@ -1,9 +1,8 @@
-
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const transporter = require("../config/email");
+const sendEmail = require("../config/email");
 
 // Hash helper
 const hashValue = (value) => {
@@ -200,21 +199,20 @@ const forgotPassword = async (req, res, next) => {
     await user.save();
 
     try {
-      await transporter.sendMail({
-        from: process.env.EMAIL_USER,
+      await sendEmail({
         to: user.email,
         subject: "ExploreX Password Reset OTP",
         text: `Your ExploreX password reset OTP is ${otp}. It expires in 5 minutes. Do not share this OTP with anyone.`,
         html: `
-          <div style="font-family: Arial, sans-serif; padding: 20px;">
-            <h2>ExploreX Password Reset</h2>
-            <p>You requested to reset your ExploreX password.</p>
-            <h1 style="letter-spacing: 6px;">${otp}</h1>
-            <p>This OTP expires in 5 minutes.</p>
-            <p>Do not share this OTP with anyone.</p>
-            <p>If you did not request this, please ignore this email.</p>
-          </div>
-        `,
+    <div style="font-family: Arial, sans-serif; padding: 20px;">
+      <h2>ExploreX Password Reset</h2>
+      <p>You requested to reset your ExploreX password.</p>
+      <h1 style="letter-spacing: 6px;">${otp}</h1>
+      <p>This OTP expires in 5 minutes.</p>
+      <p>Do not share this OTP with anyone.</p>
+      <p>If you did not request this, please ignore this email.</p>
+    </div>
+  `,
       });
     } catch (emailError) {
       // Remove unusable OTP and reset cooldown if sending failed

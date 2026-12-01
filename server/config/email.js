@@ -1,15 +1,28 @@
 
-const nodemailer = require("nodemailer");
+const sendEmail = async ({ to, subject, html, text }) => {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM,
+      to: [to],
+      subject,
+      html,
+      text,
+    }),
+  });
 
-const transporter = nodemailer.createTransport({
-  host: process.env.EMAIL_HOST,
-  port: Number(process.env.EMAIL_PORT),
-  secure: process.env.EMAIL_SECURE === "true",
+  const result = await response.json();
 
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+  if (!response.ok) {
+    console.error("Resend email error:", result);
+    throw new Error("Email delivery failed");
+  }
 
-module.exports = transporter;
+  return result;
+};
+
+module.exports = sendEmail;

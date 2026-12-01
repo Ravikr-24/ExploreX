@@ -1,4 +1,3 @@
-
 const requiredEnvVariables = [
   "MONGO_URI",
   "JWT_SECRET",
@@ -8,11 +7,8 @@ const requiredEnvVariables = [
   "CLOUDINARY_API_SECRET",
 
   // Email configuration
-  "EMAIL_HOST",
-  "EMAIL_PORT",
-  "EMAIL_SECURE",
-  "EMAIL_USER",
-  "EMAIL_PASS",
+  "RESEND_API_KEY",
+  "EMAIL_FROM",
 ];
 
 requiredEnvVariables.forEach((variable) => {
@@ -28,10 +24,6 @@ if (process.env.JWT_SECRET.length < 32) {
   process.exit(1);
 }
 
-// Email port validation
-if (!Number.isInteger(Number(process.env.EMAIL_PORT))) {
-  console.error("EMAIL_PORT must be a valid number.");
-  process.exit(1);
-}
+
 
 console.log("Environment variables validated successfully.");
